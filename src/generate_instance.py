@@ -205,7 +205,7 @@ def _simulate(order, travel, opens, delay):
 
 
 def _windows_for(rng, arrival, opens, closes):
-    opens -= opens % TIME_STEP  # ponytail: jaga grid 5 mnt walau --h ganjil
+    opens -= opens % TIME_STEP  # ponytail: keep the 5-minute grid even if --h is off-grid
     base = arrival - arrival % TIME_STEP
     widths = [w for w in WINDOW_WIDTHS if base + w <= closes]
     if not widths:
@@ -299,6 +299,11 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     opens, closes = (int(part) for part in args.h.split(","))
+    if opens % TIME_STEP or closes % TIME_STEP:
+        parser.error(
+            f"--h must be a multiple of {TIME_STEP} minutes "
+            f"(5-minute grid convention, DESIGN.md section 2); got {opens},{closes}"
+        )
     generate(args.seed, args.n, args.out, args.capacity, opens, closes, args.name)
 
 

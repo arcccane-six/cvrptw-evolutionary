@@ -1,0 +1,16 @@
+setting,balance_max_min,k_min,k_max,seed,best_fitness,feasible,generations,seconds
+balance30_flexible,30,4,6,0,1105,True,56,111.307
+balance30_flexible,30,4,6,1,1110,True,77,139.117
+balance30_flexible,30,4,6,2,1130,True,44,78.834
+balance30_flexible,30,4,6,3,1130,True,49,88.528
+balance30_flexible,30,4,6,4,1110,True,74,134.835
+balance60_flexible,60,4,6,0,1130,True,33,32.788
+balance60_flexible,60,4,6,1,1110,True,69,76.636
+balance60_flexible,60,4,6,2,1110,True,64,75.374
+balance60_flexible,60,4,6,3,1135,True,42,45.369
+balance60_flexible,60,4,6,4,1130,True,37,41.22
+balance30_fixed_Kmin,30,4,4,0,1105,True,60,40.841
+balance30_fixed_Kmin,30,4,4,1,1105,True,46,28.714
+balance30_fixed_Kmin,30,4,4,2,1115,True,34,21.635
+balance30_fixed_Kmin,30,4,4,3,1110,True,46,29.528
+balance30_fixed_Kmin,30,4,4,4,1105,True,56,37.189

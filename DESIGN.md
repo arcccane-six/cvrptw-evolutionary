@@ -42,7 +42,9 @@ cvrptw-evolutionary/
     baseline.py              # nearest neighbor (TW-aware)
     brute.py                 # exact optimum utk <= 10 pelanggan (itertools.permutations)
     generate_instance.py     # generator synthetic ber-seed
+    visualize.py             # figure SVG: route map + timeline multi-TW + node-arc graph
   data/instances/            # JSON: syn6 (mirror workbook), syn10, syn30_seed42 ...
+  visualisation/             # SVG hasil src/visualize.py (dibuat otomatis)
   notebooks/01_mirror.ipynb  # mirror Excel vs Python (0 selisih)
   reports/tables/            # CSV hasil eksperimen
   scripts/run_experiments.py # satu command: verifikasi + konvergensi + sensitivitas
@@ -98,7 +100,12 @@ Aturan pembentukan (semua deterministik dari seed):
 
 ## 7. Chromosome & Operators
 
-- Chromosome: permutasi 1..N (giant tour). Decode: split greedy TW/capacity-aware → K routes.
+- Chromosome: permutasi 1..N (giant tour). Decode: **split DP dengan filter balance hard +
+  ranking biaya** → K routes. (Amendemen Des 2026, lihat `docs/FINDINGS.md` F-006/F-007:
+  split greedy diganti karena menghasilkan K jauh di atas `K_max` — 2000/2000 tour acak
+  syn30 gugur `K_OUT_OF_BOUNDS` — sehingga solusi yang fisibel pun dinilai `None`. Decode
+  baru menyapu `lo` atas durasi segmen, menjamin `spread <= balance_max_min` by
+  construction, lalu memilih `distance + fixed_cost*K` terkecil di antara yang lolos.)
 - Selection: tournament size 3 (guard: `k = min(k, len(pop))`).
 - Crossover: OX (order crossover). Mutasi: swap, p mutasi kecil (0.1–0.2 per anak).
 - Replacement: elitism 2 + offspring feasible.
@@ -110,10 +117,18 @@ Aturan pembentukan (semua deterministik dari seed):
 ## 8. Verifikasi (urutan wajib — jangan skip)
 
 1. **Workbook ↔ Python**: instance syn6 = data workbook; bandingkan jadwal per stop, durasi, verdict → 0 selisih.
-2. **Python ↔ brute-force**: syn6 & syn10 → brute semua permutasi; EA (≥3 seed) harus ketemu optimum exact.
+2. **Python ↔ brute-force**: syn6 → brute semua permutasi; EA (≥3 seed) harus ketemu optimum exact.
+   (Amendemen Des 2026: n=10 tidak lagi praktis — decode DP membuat `fitness` ~0,58 ms/eval,
+   jadi 10! ≈ 35 menit. Batas praktis sekarang n=7 ≈ 1,1 s dan n=8 ≈ 11,6 s; tambahkan syn7/syn8
+   sebagai titik verifikasi, bukan syn10. Lihat `docs/FINDINGS.md` F-007.)
    Contoh sudah terbukti di demo 6-node: brute-force 4/720 feasible, optimum 404.2563, EA 3 seed = sama persis.
 3. **EA ↔ baseline**: di syn30, EA harus lebih baik dari nearest neighbor di mayoritas seed — kalau nggak, itu temuan, jangan disembunyikan.
 4. Self-check assert di tiap modul non-trivial (route_eval, decode, stopping logic).
+5. **Visualisasi**: `src/visualize.py` menghasilkan satu SVG per instance (route map,
+   timeline per kendaraan dengan SEMUA window, dan node-arc graph). Timeline juga menampilkan
+   waktu tunggu dan penanda balance (spread vs cap) — dua hal yang tidak ada di ilustrasi
+   referensi. Output ke `visualisation/`, dibuat otomatis. SVG divalidasi dengan
+   `xml.etree.ElementTree` di self-check.
 
 ## 9. Eksperimen (`scripts/run_experiments.py` → CSV `reports/tables/`)
 
@@ -129,6 +144,7 @@ Aturan pembentukan (semua deterministik dari seed):
 2. Model & constraint (multi TW, balance, fleet fleksibel).
 3. Correctness: workbook 6-node, cocok brute-force (tabel).
 4. Scale-up: hasil syn30, konvergensi (plot generasi vs fitness), gap vs NN, timing M1.
+   Sertakan figure dari `visualisation/` (route map + timeline multi-TW + node-arc graph).
 5. Cara pakai untuk instance sendiri (ganti JSON).
 6. Limitasi & roadmap: data synthetic (bukan validasi industri), Solomon/ML4VRP (GECCO) sebagai benchmark lanjutan, local search hybrid.
 

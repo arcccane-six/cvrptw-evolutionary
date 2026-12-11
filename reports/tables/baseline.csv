@@ -1,0 +1,16 @@
+instance,seed,nn_best,ea_best,gap_pct,note
+syn6.json,0,315,310,-1.59,
+syn6.json,1,315,310,-1.59,
+syn6.json,2,315,310,-1.59,
+syn6.json,3,315,310,-1.59,
+syn6.json,4,315,310,-1.59,
+syn8.json,0,,455,,NN infeasible
+syn8.json,1,,455,,NN infeasible
+syn8.json,2,,455,,NN infeasible
+syn8.json,3,,455,,NN infeasible
+syn8.json,4,,455,,NN infeasible
+syn30_seed42.json,0,,1105,,NN infeasible
+syn30_seed42.json,1,,1110,,NN infeasible
+syn30_seed42.json,2,,1130,,NN infeasible
+syn30_seed42.json,3,,1130,,NN infeasible
+syn30_seed42.json,4,,1110,,NN infeasible

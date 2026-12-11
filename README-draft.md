@@ -1,7 +1,3 @@
-# README.md — CVRPTW Evolutionary Algorithm
-# Copy isi bagian antara garis putus-putus di bawah ke file README.md di root repo.
-
----
 # CVRPTW with Multi Time Windows — Evolutionary Algorithm, From Spreadsheet to Code
 
 An evolutionary algorithm for the **Capacitated Vehicle Routing Problem with Time Windows**

@@ -1,0 +1,16 @@
+instance,n,brute_optimum,brute_feasible,brute_total,seed,ea_best,matches_optimum,generations,seconds
+syn6.json,6,310,416,720,0,310,True,33,0.183
+syn6.json,6,310,416,720,1,310,True,30,0.217
+syn6.json,6,310,416,720,2,310,True,32,0.179
+syn6.json,6,310,416,720,3,310,True,31,0.177
+syn6.json,6,310,416,720,4,310,True,31,0.181
+syn7.json,7,510,267,5040,0,510,True,31,0.553
+syn7.json,7,510,267,5040,1,510,True,33,0.557
+syn7.json,7,510,267,5040,2,510,True,31,0.617
+syn7.json,7,510,267,5040,3,510,True,31,0.6
+syn7.json,7,510,267,5040,4,510,True,30,0.527
+syn8.json,8,455,2161,40320,0,455,True,34,2.264
+syn8.json,8,455,2161,40320,1,455,True,31,1.891
+syn8.json,8,455,2161,40320,2,455,True,32,2.445
+syn8.json,8,455,2161,40320,3,455,True,32,2.192
+syn8.json,8,455,2161,40320,4,455,True,31,2.342
