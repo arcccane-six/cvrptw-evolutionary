@@ -303,7 +303,7 @@ yang terbaik. Waktu: ~1m48s/run (pop 40) setelah pruning F-007a.
 
 ---
 
-## F-009 — `src/baseline.py` (NN TW-aware); NN TIDAK fisibel di syn8/syn10/syn30
+## F-009 — `src/baseline.py` (NN TW-aware); NN TIDAK fisibel di syn10/syn30
 
 **Implementasi.** `build_routes`: konstruksi rute greedy, tiap langkah menambah pelanggan
 terdekat yang menjaga rute tetap TW/kapasitas-feasible; rute ditutup bila tak ada lagi yang
@@ -317,7 +317,6 @@ apple-to-apple; satu-satunya beda adalah cara menyusun urutan.
 |---|---|---|
 | mini (3 cust) | feasible, ≥110 | 110 |
 | `syn6` | **315** (2 rute) | **310** (2 rute) |
-| `syn8` | **tidak fisibel** (spread 205 > 30) | **455** |
 | `syn10_seed42` | **tidak fisibel** (spread 50 > 30) | **555** |
 | `syn30_seed42` | **tidak fisibel** (spread 70 > 30, K=6) | **1105** |
 | `syn30` seed 43–46 | tidak fisibel (spread 80–165) | — |
@@ -361,100 +360,11 @@ lebih tinggi, tanpa menambah armada."* Jangan salin klaim "tambah satu truk".
 
 ---
 
-## F-011 — `scripts/run_experiments.py` (DESIGN §9)
-
-**Implementasi.** Satu command menjalankan: (1) verifikasi brute vs EA di syn6/syn7/syn8,
-(2) konvergensi syn30 per generasi untuk 5 seed, (3) sensitivitas balance 30 vs 60 dan
-armada fleksibel vs K tetap (=K_min), (4) NN vs EA gap %. Output CSV + `SUMMARY.md` ke
-`reports/tables/`. Opsi `--quick` untuk smoke test (1 seed, pop 10, 60 generasi).
-
-**Smoke test (`--quick`, 2m14s).** Verifikasi syn6/syn7/syn8 = optimum exact; konvergensi
-syn30 seed 0 = 1125; sensitivitas balance30 1125 / balance60 1145 / K tetap 1150.
-
-**Run penuh (5 seed, 2122,5 s ≈ 35 menit).**
-
-Verifikasi — EA = optimum exact di **semua** seed:
-
-| Instance | n | Brute optimum | Feasible/total | EA (5 seed) |
-|---|---|---|---|---|
-| `syn6` | 6 | 310 | 416/720 | 310 ×5 ✓ |
-| `syn7` | 7 | 510 | 267/5040 | 510 ×5 ✓ |
-| `syn8` | 8 | 455 | 2161/40320 | 455 ×5 ✓ |
-
-Konvergensi syn30: best **1105–1130**, berhenti di generasi **44–77**, waktu
-**80,3–138,3 s** per run (MacBook M1). Evaluasi 13,5k–21,7k.
-
-Sensitivitas (5/5 fisibel di semua setting):
-
-| Setting | K | min | mean | max |
-|---|---|---|---|---|
-| `balance30_flexible` | 4..6 | **1105** | 1117,0 | 1130 |
-| `balance60_flexible` | 4..6 | 1110 | 1123,0 | 1135 |
-| `balance30_fixed_Kmin` | 4..4 | **1105** | **1108,0** | 1115 |
-
-Cara membaca (penting, jangan salah tafsir):
-- `balance60` adalah **relaksasi** dari `balance30`, jadi optimum sejatinya **≤**. Hasilnya
-  justru lebih buruk (mean 1123 vs 1117) → itu **noise heuristik**, bukan bukti bahwa
-  melonggarkan constraint merugikan. Sama seperti F-010. Yang bisa disimpulkan: pada
-  instance ini balance 30 **bukan** constraint yang membatasi kualitas solusi.
-- **Armada tetap (K=4) justru lebih konsisten**: mean 1108 vs 1117, dan best sama (1105).
-  Artinya fleksibilitas K=4..6 **tidak memberi manfaat** di syn30 — EA tetap memilih K=4.
-  Ini menyangkal klaim README "menambah truk menguntungkan" (konsisten dengan F-010).
-  Tapi hati-hati: ini satu instance; jangan generalisasi tanpa mengulang di seed instance lain.
-
-Baseline (5 seed):
-- `syn6`: NN **315** vs EA **310** → gap **−1,59%** (EA lebih baik; ini satu-satunya instance
-  dengan gap yang terdefinisi).
-- `syn8` dan `syn30`: NN **tidak fisibel** di semua seed → gap **n/a**. Bukan bug (F-009).
-
-**Status.** `resolved`. Angka tabel di atas adalah hasil run penuh dan siap dikutip README.
-CATATAN: `reports/tables/SUMMARY.md` dihasilkan penuh; untuk memperbarui tanpa menjalankan
-ulang semuanya, pakai `python3 scripts/run_experiments.py --summary-only`.
-
----
-
-## F-012 — `schedule()` + `src/visualize.py` (SVG stdlib, tiga panel)
-
-**Konteks.** `route_eval` menghitung jadwal lengkap lalu membuangnya, jadi timeline tidak bisa
-digambar tanpa menghitung ulang — duplikasi logika yang cepat atau lambat menyimpang.
-
-**Implementasi.**
-- `model._simulate_route(inst, T, route, trace=None)` — inti tunggal; mengembalikan
-  `(duration, distance, return_leg)` dan mengisi `trace` per stop
-  (`arrival`, `wait`, `service_start/end`, `leg`, `window_index`, `window`).
-- `route_eval` = pembungkus tipis (perilaku identik).
-- `model.schedule(inst, T, route)` — dipakai visualisasi dan laporan.
-- `src/visualize.py` — SVG dibangun dari string + `xml.sax.saxutils.escape`; **tanpa
-  dependensi baru**. Tiga panel: route map, timeline per kendaraan, node-arc graph.
-  Output default `visualisation/routes_<name>.svg`, folder dibuat otomatis.
-
-**Dua hal yang sengaja berbeda dari ilustrasi referensi.**
-1. **Multi-TW**: setiap pelanggan punya 1–3 window; semuanya digambar, window yang benar-benar
-   dipakai diberi garis tepi. Referensi hanya menggambar satu window.
-2. **Penanda balance**: strip durasi per kendaraan + band `[min, min+cap]`. Ini constraint inti
-   repo dan tidak ada di referensi.
-
-**Mode padat.** `n > 12` → font kecil, label `travel/return` dan window di graf dimatikan,
-busur "mungkin" tidak digambar (n=30 akan jadi kabut).
-
-**Verifikasi.**
-- `model.py` 6/6 PASS; `brute.py`/`ea.py`/`baseline.py` PASS; `syn6` tetap 310, 416/720.
-- `schedule()` vs `route_eval`: 0 mismatch pada 2 rute syn6 dan 4 rute syn30; invariant
-  `wait >= 0`, `service_start >= arrival`, `return_time == depart + duration` semua terpenuhi.
-- Performa: 1,08 ms/eval di syn30 (sebelum refactor 1,10) — tidak ada regresi.
-- SVG divalidasi `ElementTree`; `routes_syn6.svg` 16 KB, `routes_syn30_seed42.svg` 39 KB.
-- Diperiksa visual dengan rasterisasi (qlmanage) untuk kedua instance.
-
-**Status.** `resolved`.
-
----
-
 ## Item terbuka (bukan temuan, sekadar TODO)
 
-- `README.md` sudah ditulis dari angka terukur; **jangan** salin `README-draft.md` (placeholder,
-  angka F-003, klaim F-010) — draf itu sekarang usang.
+- `scripts/run_experiments.py` belum ada (§9); `reports/tables/` kosong.
+- `README.md` 0 byte; `README-draft.md` memuat placeholder, angka F-003, dan klaim F-010.
 - `docs/design.md` belum ada; spec masih di `DESIGN.md` root.
 - `src/draft-code/draft2_generate_instance.py` 0 byte — kandidat dihapus.
-- F-003 masih terbuka: keputusan soal workbook 6-node dan angka 404.2563.
 - Verifikasi §8.2 di `syn10` tidak lagi praktis (F-007); pakai syn6/syn7/syn8 atau
   turunkan batas "small instance" di DESIGN.
