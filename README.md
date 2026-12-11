@@ -219,7 +219,7 @@ Code: MIT. Instances are synthetic and reproducible from the seeds listed above.
 
 ---
 
-## Pakai untuk kasus lo (Bahasa Indonesia)
+## Pakai untuk kasus anda (Bahasa Indonesia)
 
 1. Siapkan satu file JSON sesuai format di atas. Yang wajib: `capacity`, `depot.tw`,
    `customers[].{id,x,y,demand,service,tw}`, dan matriks `travel_min`.
